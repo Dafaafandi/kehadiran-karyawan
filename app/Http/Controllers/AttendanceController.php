@@ -19,9 +19,6 @@ class AttendanceController extends Controller
     ) {
     }
 
-    /**
-     * Display the daily check-in / check-out kiosk and today's attendance board.
-     */
     public function index(Request $request): View
     {
         $now = $this->attendanceService->now();
@@ -58,7 +55,6 @@ class AttendanceController extends Controller
         )->count();
 
         $employeePayloads = $employees->mapWithKeys(function (Employee $emp) use ($todayAttendances): array {
-            /** @var Attendance|null $att */
             $att = $todayAttendances->get($emp->id);
 
             return [
@@ -98,9 +94,6 @@ class AttendanceController extends Controller
         ]);
     }
 
-    /**
-     * Handle check-in or check-out form submission.
-     */
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -143,9 +136,6 @@ class AttendanceController extends Controller
         }
     }
 
-    /**
-     * Display attendance history logs and recap summary with date and site filters.
-     */
     public function history(Request $request): View
     {
         $filters = $this->extractHistoryFilters($request);
@@ -171,9 +161,6 @@ class AttendanceController extends Controller
         ]);
     }
 
-    /**
-     * Export filtered attendance history as a UTF-8 CSV file.
-     */
     public function export(Request $request): StreamedResponse
     {
         $filters = $this->extractHistoryFilters($request);
@@ -184,7 +171,6 @@ class AttendanceController extends Controller
         return response()->streamDownload(function () use ($records): void {
             $handle = fopen('php://output', 'w');
 
-            // Write UTF-8 BOM for proper Excel compatibility
             fwrite($handle, "\xEF\xBB\xBF");
 
             fputcsv($handle, [
@@ -221,11 +207,6 @@ class AttendanceController extends Controller
         ]);
     }
 
-    /**
-     * Validate and normalize history filter parameters.
-     *
-     * @return array<string, mixed>
-     */
     private function extractHistoryFilters(Request $request): array
     {
         $validated = $request->validate([

@@ -23,7 +23,6 @@
     </div>
 </div>
 
-<!-- Sites Overview Cards -->
 <section aria-label="Daftar Site Penempatan" class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
     @foreach ($sites as $site)
         <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between gap-3">
@@ -49,7 +48,6 @@
     @endforeach
 </section>
 
-<!-- Collapsible Add Site Form -->
 <section id="add-site-panel" class="{{ old('code') || old('location') ? '' : 'hidden' }} mb-6 rounded-2xl border border-indigo-200 bg-white p-5 shadow-xs">
     <div class="flex items-center justify-between gap-2 mb-4">
         <div>
@@ -86,7 +84,6 @@
     </form>
 </section>
 
-<!-- Collapsible Add Employee Form -->
 <section id="add-employee-panel" class="{{ old('employee_code') || old('full_name') ? '' : 'hidden' }} mb-6 rounded-2xl border border-indigo-200 bg-white p-5 shadow-xs">
     <div class="flex items-center justify-between gap-2 mb-4">
         <div>
@@ -135,7 +132,6 @@
     </form>
 </section>
 
-<!-- Filter & Directory -->
 <section class="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
     <div class="border-b border-slate-200 p-5">
         <form action="{{ route('employees.index') }}" method="GET" class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -173,7 +169,6 @@
             Tidak ada karyawan yang sesuai dengan filter pencarian.
         </div>
     @else
-        <!-- Desktop Table -->
         <div class="hidden md:block overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
                 <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -246,7 +241,6 @@
             </table>
         </div>
 
-        <!-- Mobile Card View -->
         <div class="divide-y divide-slate-100 md:hidden">
             @foreach ($employees as $employee)
                 @php
@@ -300,7 +294,6 @@
     @endif
 </section>
 
-<!-- Edit Employee Modal -->
 <div id="edit-employee-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
     <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
         <div class="flex items-center justify-between mb-4">

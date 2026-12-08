@@ -19,9 +19,6 @@ class EmployeeController extends Controller
     ) {
     }
 
-    /**
-     * Display the employee directory and placement sites.
-     */
     public function index(Request $request): View
     {
         $validated = $request->validate([
@@ -74,9 +71,6 @@ class EmployeeController extends Controller
         ]);
     }
 
-    /**
-     * Store a newly registered outsourcing employee.
-     */
     public function store(Request $request): RedirectResponse
     {
         $request->merge([
@@ -111,9 +105,6 @@ class EmployeeController extends Controller
             ->with('success', "Karyawan {$employee->full_name} ({$employee->employee_code}) berhasil ditambahkan.");
     }
 
-    /**
-     * Update an employee's placement site, details, or active status.
-     */
     public function update(Request $request, Employee $employee): RedirectResponse
     {
         $request->merge([

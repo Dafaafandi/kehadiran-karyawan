@@ -24,7 +24,6 @@
     </div>
 </div>
 
-<!-- Filter Form Card -->
 <section aria-label="Filter Riwayat Absensi" class="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
     <form action="{{ route('attendance.history') }}" method="GET" class="space-y-4">
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -83,7 +82,6 @@
         </div>
 
         <div class="flex flex-col gap-3 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
-            <!-- Quick Date Presets -->
             <div class="flex flex-wrap items-center gap-2 text-xs">
                 <span class="font-semibold text-slate-500">Cepat:</span>
                 <a href="{{ route('attendance.history', array_filter(['date_from' => $todayDate, 'date_to' => $todayDate, 'site_id' => $filters['site_id'], 'status' => $filters['status'] !== 'all' ? $filters['status'] : null])) }}"
@@ -117,7 +115,6 @@
     </form>
 </section>
 
-<!-- Recap Summary Metrics -->
 <section aria-label="Ringkasan Rekap Absensi" class="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
     <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
         <p class="text-xs font-medium text-slate-500">Total Catatan Absensi</p>
@@ -144,7 +141,6 @@
     </div>
 </section>
 
-<!-- Rekap per Site Strip -->
 @if ($recap['per_site']->isNotEmpty())
     <section aria-label="Rekap Per Site" class="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         @foreach ($recap['per_site'] as $siteRecap)
@@ -177,7 +173,6 @@
     </section>
 @endif
 
-<!-- Detailed History Table / Cards -->
 <section class="mb-6 rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
     <div class="border-b border-slate-200 px-5 py-4 sm:px-6 flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -195,7 +190,6 @@
             <p class="mt-1 text-xs text-slate-500">Coba ubah rentang tanggal atau pilih "Semua Site".</p>
         </div>
     @else
-        <!-- Desktop Table -->
         <div class="hidden md:block overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
                 <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -256,7 +250,6 @@
             </table>
         </div>
 
-        <!-- Mobile Card List -->
         <div class="divide-y divide-slate-100 md:hidden">
             @foreach ($attendances as $item)
                 <div class="p-4 space-y-2.5">
@@ -310,7 +303,6 @@
     @endif
 </section>
 
-<!-- Rekap Per Karyawan -->
 @if ($recap['per_employee']->isNotEmpty())
     <section class="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
         <div class="border-b border-slate-200 px-5 py-4 sm:px-6">

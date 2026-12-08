@@ -239,13 +239,11 @@ class AttendanceSystemTest extends TestCase
             'check_out_at' => null,
         ]);
 
-        // Filter by Site Jakarta
         $siteResponse = $this->get(route('attendance.history', ['site_id' => $jakarta->id]));
         $siteResponse->assertStatus(200);
         $siteResponse->assertSee('Andi Jakarta');
         $siteResponse->assertDontSee('Bima Surabaya');
 
-        // Filter by Date 2026-12-06
         $dateResponse = $this->get(route('attendance.history', [
             'date_from' => '2026-12-06',
             'date_to' => '2026-12-06',
@@ -254,7 +252,6 @@ class AttendanceSystemTest extends TestCase
         $dateResponse->assertSee('Bima Surabaya');
         $dateResponse->assertDontSee('Andi Jakarta');
 
-        // CSV Export
         $exportResponse = $this->get(route('attendance.export', ['site_id' => $jakarta->id]));
         $exportResponse->assertStatus(200);
         $this->assertStringContainsString('text/csv', (string) $exportResponse->headers->get('content-type'));
@@ -283,7 +280,6 @@ class AttendanceSystemTest extends TestCase
         $created = Employee::where('employee_code', 'OS-099')->firstOrFail();
         $this->assertSame('Rama Saputra', $created->full_name);
 
-        // Reject duplicate code
         $duplicate = $this->post(route('employees.store'), [
             'employee_code' => 'OS-099',
             'full_name' => 'Duplikat',
@@ -291,7 +287,6 @@ class AttendanceSystemTest extends TestCase
         ]);
         $duplicate->assertSessionHasErrors('employee_code');
 
-        // Update employee
         $secondSite = Site::where('id', '!=', $site->id)->firstOrFail();
         $this->put(route('employees.update', $created), [
             'employee_code' => 'OS-099',
@@ -305,7 +300,6 @@ class AttendanceSystemTest extends TestCase
         $this->assertSame('Rama Saputra Updated', $created->full_name);
         $this->assertSame($secondSite->id, $created->site_id);
 
-        // Create new site
         $this->post(route('sites.store'), [
             'code' => 'site-bdg',
             'name' => 'Gedung Asia Afrika (Bandung)',
@@ -313,5 +307,110 @@ class AttendanceSystemTest extends TestCase
         ])->assertSessionHas('success');
 
         $this->assertDatabaseHas('sites', ['code' => 'SITE-BDG']);
+    }
+
+    public function test_rejects_inactive_employee_and_invalid_attendance_inputs(): void
+    {
+        $this->seed();
+        $employee = Employee::where('employee_code', 'OS-004')->firstOrFail();
+        $employee->update(['is_active' => false]);
+
+        $inactiveResponse = $this->post(route('attendance.store'), [
+            'employee_id' => $employee->id,
+            'action' => 'check_in',
+        ]);
+        $inactiveResponse->assertSessionHas('error');
+        $this->assertStringContainsString('nonaktif', session('error'));
+
+        $missingEmployee = $this->post(route('attendance.store'), [
+            'action' => 'check_in',
+        ]);
+        $missingEmployee->assertSessionHasErrors('employee_id');
+
+        $invalidAction = $this->post(route('attendance.store'), [
+            'employee_id' => $employee->id,
+            'action' => 'invalid_action',
+        ]);
+        $invalidAction->assertSessionHasErrors('action');
+    }
+
+    public function test_history_handles_reversed_dates_status_and_search_filters(): void
+    {
+        $site = Site::create([
+            'code' => 'SITE-X',
+            'name' => 'Site Filter Test',
+            'location' => 'Jakarta',
+            'shift_start' => '08:00:00',
+            'shift_end' => '17:00:00',
+            'is_active' => true,
+        ]);
+
+        $completeEmp = Employee::create([
+            'employee_code' => 'FLT-01',
+            'full_name' => 'Zaki Lengkap',
+            'position' => 'Security',
+            'site_id' => $site->id,
+            'is_active' => true,
+        ]);
+
+        $incompleteEmp = Employee::create([
+            'employee_code' => 'FLT-02',
+            'full_name' => 'Yanti Belum Pulang',
+            'position' => 'Cleaning',
+            'site_id' => $site->id,
+            'is_active' => true,
+        ]);
+
+        Attendance::create([
+            'employee_id' => $completeEmp->id,
+            'site_id' => $site->id,
+            'attendance_date' => '2026-12-04',
+            'check_in_at' => Carbon::create(2026, 12, 4, 8, 0, 0, 'Asia/Jakarta'),
+            'check_out_at' => Carbon::create(2026, 12, 4, 17, 0, 0, 'Asia/Jakarta'),
+        ]);
+
+        Attendance::create([
+            'employee_id' => $incompleteEmp->id,
+            'site_id' => $site->id,
+            'attendance_date' => '2026-12-05',
+            'check_in_at' => Carbon::create(2026, 12, 5, 8, 15, 0, 'Asia/Jakarta'),
+            'check_out_at' => null,
+        ]);
+
+        $reversedResponse = $this->get(route('attendance.history', [
+            'date_from' => '2026-12-05',
+            'date_to' => '2026-12-04',
+        ]));
+        $reversedResponse->assertStatus(200);
+        $reversedResponse->assertSee('Zaki Lengkap');
+        $reversedResponse->assertSee('Yanti Belum Pulang');
+
+        $incompleteOnly = $this->get(route('attendance.history', ['status' => 'incomplete']));
+        $incompleteOnly->assertStatus(200);
+        $incompleteOnly->assertSee('Yanti Belum Pulang');
+        $incompleteOnly->assertDontSee('Zaki Lengkap');
+
+        $searchResponse = $this->get(route('attendance.history', ['search' => 'flt-01']));
+        $searchResponse->assertStatus(200);
+        $searchResponse->assertSee('Zaki Lengkap');
+        $searchResponse->assertDontSee('Yanti Belum Pulang');
+    }
+
+    public function test_home_site_filter_and_health_check_and_seed_idempotency(): void
+    {
+        $this->seed();
+        $initialSites = Site::count();
+        $initialEmployees = Employee::count();
+
+        $this->seed();
+        $this->assertSame($initialSites, Site::count());
+        $this->assertSame($initialEmployees, Employee::count());
+
+        $jakarta = Site::where('code', 'SITE-JKT')->firstOrFail();
+        $filteredHome = $this->get(route('attendance.index', ['site_id' => $jakarta->id]));
+        $filteredHome->assertStatus(200);
+        $filteredHome->assertSee('Ahmad Fauzi');
+
+        $this->get('/up')->assertStatus(200);
     }
 }

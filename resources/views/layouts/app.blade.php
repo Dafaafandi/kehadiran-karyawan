@@ -16,7 +16,6 @@
     @endif
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
-    <!-- Top Header & Navigation -->
     <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="flex h-16 items-center justify-between gap-4">
@@ -37,7 +36,6 @@
                     </div>
                 </a>
 
-                <!-- Desktop Navigation -->
                 <nav aria-label="Navigasi Utama" class="hidden md:flex items-center gap-1.5">
                     <a href="{{ route('attendance.index') }}"
                        class="inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition {{ request()->routeIs('attendance.index') ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
@@ -62,7 +60,6 @@
                     </a>
                 </nav>
 
-                <!-- Server Time Pill -->
                 <div class="hidden sm:flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700">
                     <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
                     <span data-live-clock-compact class="tabular-nums font-semibold">
@@ -71,7 +68,6 @@
                 </div>
             </div>
 
-            <!-- Mobile Navigation Strip (1-tap access on smartphones) -->
             <nav aria-label="Navigasi Mobile" class="grid grid-cols-3 gap-1.5 pb-2.5 md:hidden">
                 <a href="{{ route('attendance.index') }}"
                    class="flex items-center justify-center rounded-lg px-2 py-2 text-xs font-semibold transition {{ request()->routeIs('attendance.index') ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
@@ -89,7 +85,6 @@
         </div>
     </header>
 
-    <!-- Main Content -->
     <main class="flex-1 mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         @if (session('success'))
             <div role="alert" class="mb-6 flex items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900 shadow-xs">
@@ -147,7 +142,6 @@
         @yield('content')
     </main>
 
-    <!-- Footer -->
     <footer class="border-t border-slate-200 bg-white">
         <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
             <p>&copy; {{ date('Y') }} Sistem Absensi Karyawan Outsourcing (OS). Dibangun dengan Laravel.</p>

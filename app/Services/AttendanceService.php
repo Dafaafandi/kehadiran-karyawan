@@ -13,19 +13,11 @@ use Illuminate\Support\Facades\DB;
 
 class AttendanceService
 {
-    /**
-     * Get the current timestamp in the configured application timezone.
-     */
     public function now(): Carbon
     {
         return Carbon::now(config('app.timezone', 'Asia/Jakarta'));
     }
 
-    /**
-     * Record a check-in for an active employee on today's date.
-     *
-     * @throws AttendanceValidationException
-     */
     public function recordCheckIn(int $employeeId, ?string $notes = null): Attendance
     {
         $now = $this->now();
@@ -79,11 +71,6 @@ class AttendanceService
         }
     }
 
-    /**
-     * Record a check-out for an active employee who has already checked in today.
-     *
-     * @throws AttendanceValidationException
-     */
     public function recordCheckOut(int $employeeId, ?string $notes = null): Attendance
     {
         $now = $this->now();
@@ -127,11 +114,6 @@ class AttendanceService
         });
     }
 
-    /**
-     * Build the filtered query for attendance history and CSV export.
-     *
-     * @param  array<string, mixed>  $filters
-     */
     public function buildFilteredHistoryQuery(array $filters): Builder
     {
         $query = Attendance::query()
@@ -175,12 +157,6 @@ class AttendanceService
         return $query;
     }
 
-    /**
-     * Summarize filtered attendance records for the recap dashboard and tables.
-     *
-     * @param  Collection<int, Attendance>  $records
-     * @return array<string, mixed>
-     */
     public function buildRecapSummary(Collection $records): array
     {
         $totalRecords = $records->count();
@@ -195,7 +171,6 @@ class AttendanceService
         $perEmployee = $records
             ->groupBy('employee_id')
             ->map(function (Collection $items): array {
-                /** @var Attendance $first */
                 $first = $items->first();
                 $minutes = $items->sum(fn (Attendance $item): int => $item->duration_minutes ?? 0);
 
@@ -217,7 +192,6 @@ class AttendanceService
         $perSite = $records
             ->groupBy('site_id')
             ->map(function (Collection $items): array {
-                /** @var Attendance $first */
                 $first = $items->first();
 
                 return [
@@ -242,9 +216,6 @@ class AttendanceService
         ];
     }
 
-    /**
-     * Format minutes into a concise Indonesian duration label.
-     */
     public function formatDuration(int $minutes): string
     {
         if ($minutes <= 0) {
@@ -257,11 +228,6 @@ class AttendanceService
         return "{$hours}j {$remaining}m";
     }
 
-    /**
-     * Fetch an active employee row locked for update inside a transaction.
-     *
-     * @throws AttendanceValidationException
-     */
     private function findActiveEmployeeForUpdate(int $employeeId): Employee
     {
         $employee = Employee::query()

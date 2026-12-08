@@ -8,9 +8,6 @@ use Illuminate\Http\Request;
 
 class SiteController extends Controller
 {
-    /**
-     * Store a new placement site.
-     */
     public function store(Request $request): RedirectResponse
     {
         $request->merge([

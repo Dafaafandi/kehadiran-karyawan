@@ -7,7 +7,6 @@
     $activeEmployeeId = old('employee_id') ?? session('selected_employee_id');
 @endphp
 
-<!-- Top Summary Strip -->
 <section aria-label="Ringkasan Kehadiran Hari Ini" class="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
     <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
         <p class="text-xs font-medium text-slate-500">Total Karyawan Aktif</p>
@@ -34,11 +33,8 @@
     </div>
 </section>
 
-<!-- Main Two-Column Grid -->
 <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-    <!-- Left Column: Attendance Form -->
     <section id="form-absensi-card" class="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
-        <!-- Live Server Clock Banner -->
         <div class="mb-5 rounded-xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 p-4 text-white shadow-xs">
             <div class="flex items-center justify-between gap-2">
                 <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
@@ -64,7 +60,6 @@
                 <input type="hidden" name="filter_site_id" value="{{ $selectedSiteId }}">
             @endif
 
-            <!-- Quick Site Filter for Dropdown -->
             <div>
                 <label for="form_site_filter" class="block text-xs font-semibold uppercase tracking-wide text-slate-500">
                     Filter Daftar Berdasarkan Site
@@ -80,7 +75,6 @@
                 </select>
             </div>
 
-            <!-- Employee Dropdown -->
             <div>
                 <label for="employee_id" class="block text-sm font-semibold text-slate-800">
                     Pilih Karyawan <span class="text-rose-500">*</span>
@@ -106,7 +100,6 @@
                 </select>
             </div>
 
-            <!-- Live Selected Employee Preview Panel -->
             <div id="employee-preview-card" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-4">
                 <div class="flex flex-wrap items-start justify-between gap-2">
                     <div>
@@ -129,7 +122,6 @@
                 </div>
             </div>
 
-            <!-- Optional Notes -->
             <div>
                 <label for="notes" class="block text-sm font-semibold text-slate-800">
                     Catatan <span class="text-xs font-normal text-slate-400">(opsional)</span>
@@ -143,7 +135,6 @@
                        class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
             </div>
 
-            <!-- Action Buttons -->
             <div class="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
                 <button type="submit"
                         name="action"
@@ -167,7 +158,6 @@
             </div>
         </form>
 
-        <!-- Validation Policy Info -->
         <div class="mt-5 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 text-xs text-slate-600">
             <p class="font-semibold text-slate-800">Ketentuan Validasi Otomatis:</p>
             <ul class="mt-1.5 list-disc space-y-1 pl-4">
@@ -177,7 +167,6 @@
         </div>
     </section>
 
-    <!-- Right Column: Today's Attendance Board -->
     <section class="lg:col-span-7 rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
         <div class="border-b border-slate-200 p-5 sm:p-6">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -196,7 +185,6 @@
                 </a>
             </div>
 
-            <!-- Site Filter Pills -->
             <div class="mt-4 flex flex-wrap gap-2">
                 <a href="{{ route('attendance.index') }}"
                    class="inline-flex items-center rounded-full px-3.5 py-1.5 text-xs font-semibold transition {{ !$selectedSiteId ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
@@ -216,7 +204,6 @@
                 Belum ada karyawan aktif pada site yang dipilih.
             </div>
         @else
-            <!-- Desktop Table View -->
             <div class="hidden md:block overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
                     <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -281,7 +268,6 @@
                 </table>
             </div>
 
-            <!-- Mobile Card View -->
             <div class="divide-y divide-slate-100 md:hidden">
                 @foreach ($boardEmployees as $employee)
                     @php
@@ -414,7 +400,6 @@
             const info = employeeData[employeeId];
             if (!info) return;
 
-            // Reset dropdown site filter if selected employee belongs to a different site filter
             if (siteFilter.value && String(siteFilter.value) !== String(info.site_id)) {
                 siteFilter.value = '';
             }
